@@ -1,5 +1,5 @@
 {
-  "interface": "2.0",
+  "interface": "3.0",
   "id": "oxiguitar.audio-pipewire",
   "name": "PipeWire audio",
   "version": "0.3.0",

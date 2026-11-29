@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Mateus Rocha de Paula and the OxiGuitar contributors
 
-//! OxiGuitar's audio-device plugin for PipeWire (plugin interface 1.3): the
+//! OxiGuitar's audio-device plugin for PipeWire: the
 //! service `audio-device` `pipewire`, through cpal's PipeWire host
 //! (`oxiguitar-audio-cpal`). Built only for linux; elsewhere the crate is
 //! a plugin whose service is never available, so the workspace builds on
