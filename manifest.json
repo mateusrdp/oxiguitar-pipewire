@@ -2,7 +2,7 @@
   "interface": "3.0",
   "id": "oxiguitar.audio-pipewire",
   "name": "PipeWire audio",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Plays OxiGuitar's sound through PipeWire, the sound server of current Linux desktops.",
   "authors": [
     "The OxiGuitar contributors"
