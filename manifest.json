@@ -2,13 +2,14 @@
   "interface": "3.0",
   "id": "oxiguitar.audio-pipewire",
   "name": "PipeWire audio",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Plays OxiGuitar's sound through PipeWire, the sound server of current Linux desktops.",
   "authors": [
     "The OxiGuitar contributors"
   ],
   "license": "GPL-3.0-or-later",
   "homepage": "https://github.com/mateusrdp/oxiguitar-pipewire",
+  "manual": "https://mateusrdp.github.io/oxiguitar-pipewire/",
   "conditions": {
     "os": [
       "linux"
