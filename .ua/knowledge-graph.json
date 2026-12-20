@@ -2,594 +2,1503 @@
   "version": "1.0.0",
   "project": {
     "name": "oxiguitar-pipewire",
-    "description": "oxiguitar-pipewire plugin for OxiGuitar",
     "languages": [
       "json",
+      "markdown",
+      "python",
       "rust",
-      "toml"
+      "shell",
+      "toml",
+      "yaml"
     ],
     "frameworks": [],
-    "analyzedAt": "2026-11-26T22:00:00.000Z",
-    "analyzedCommit": "caa495c76fdaf0a4d4415c163ba54d3f1b263a51"
+    "description": "OxiGuitar's PipeWire audio output plugin: it plays OxiGuitar's sound through PipeWire, the sound server of current Linux desktops, with the lowest latency of the Linux outputs. A thin layer over cpal's PipeWire host, through the shared oxiguitar-audio-cpal: it offers the audio-device service pipewire, probes whether there is an output and why not when there isn't, lists the system's output devices, and hands the finished sound to the sound card in small batches, always on time. Linux only, built on Ubuntu 24.04 (glibc 2.39 or newer); it uploads and downloads nothing.",
+    "analyzedAt": "2026-12-14T13:07:10.168Z",
+    "gitCommitHash": "ada13d74672b599a54c095877b3688205f4e411e"
   },
   "nodes": [
     {
-      "id": "file:.github/workflows/ci.yml",
+      "id": "pipeline:.github/workflows/ci.yml",
+      "name": "ci.yml",
       "type": "pipeline",
-      "name": "CI",
-      "summary": "Build and test",
+      "filePath": ".github/workflows/ci.yml",
+      "summary": "CI: a rust job detects Cargo.toml, then formatting (cargo fmt --check), lint (clippy and cargo doc on MSRV 1.99, warnings denied), a six-system test matrix — Linux x86_64 stable and MSRV, Linux ARM64, Windows x86_64 and ARM64, macOS; each installs the build libraries with scripts/apt-install.sh, runs cargo test, and checks the manual's Features page with scripts/test-all.py --features-only — and cargo-deny over all features. ci-success sums the jobs up; skipped jobs (no Rust present) are fine.",
       "tags": [
-        "ci"
+        "ci",
+        "github-actions",
+        "testing",
+        "linting"
       ],
-      "complexity": "simple",
-      "filePath": ".github/workflows/ci.yml"
+      "complexity": "complex"
     },
     {
-      "id": "file:.github/workflows/docs.yml",
+      "id": "pipeline:.github/workflows/docs.yml",
+      "name": "docs.yml",
       "type": "pipeline",
-      "name": "Docs",
-      "summary": "Documentation build",
+      "filePath": ".github/workflows/docs.yml",
+      "summary": "Builds and publishes the manual (docs/manual/) with mdBook v0.5.4, pinned by SHA-256: on pull requests that touch docs/manual/** or this workflow, it builds the book and fails the run on any mdbook warning or error and on any internal link to a missing page (mdBook only warns about both); on pushes to main that touch it, and by hand (workflow_dispatch), it also uploads the book and deploys it to GitHub Pages (https://mateusrdp.github.io/oxiguitar-pipewire/) through the github-pages environment. Pages must use GitHub Actions as its source and the environment must allow main.",
       "tags": [
-        "ci"
+        "ci",
+        "github-actions",
+        "documentation",
+        "mdbook"
       ],
-      "complexity": "simple",
-      "filePath": ".github/workflows/docs.yml"
+      "complexity": "simple"
     },
     {
-      "id": "file:.github/workflows/publish.yml",
+      "id": "pipeline:.github/workflows/publish.yml",
+      "name": "publish.yml",
       "type": "pipeline",
-      "name": "Publish",
-      "summary": "Publish artifacts",
+      "filePath": ".github/workflows/publish.yml",
+      "summary": "Tells the package repositories and winget that the maintainer published a release: on a published release (or by hand, with the tag as an input), it runs oxiguitar-packages' reusable workflow plugin-publish.yml@main with name pipewire and systems linux, which checks the release holds every file and sum, then sends the event. It needs the secrets PACKAGES_TOKEN and WINGET_TOKEN; without them nothing is sent and the run says so.",
       "tags": [
-        "ci"
+        "ci",
+        "github-actions",
+        "release",
+        "packaging"
       ],
-      "complexity": "simple",
-      "filePath": ".github/workflows/publish.yml"
+      "complexity": "simple"
     },
     {
-      "id": "file:.github/workflows/release.yml",
+      "id": "pipeline:.github/workflows/release.yml",
+      "name": "release.yml",
       "type": "pipeline",
-      "name": "Release",
-      "summary": "Create releases",
+      "filePath": ".github/workflows/release.yml",
+      "summary": "Test builds and releases: it runs oxiguitar-packages' reusable workflow plugin-release.yml@main, which runs build-oxp.sh on Ubuntu 24.04 (glibc 2.39) for linux and makes a zip per target, a .deb and an .rpm (oxiguitar-pipewire) and SHA256SUMS. On pull requests and pushes to develop or main nothing is released — the files stay under the run for 14 days as ~dev test builds; on a pushed v* tag (only the maintainer makes them) a draft release holds all of it, and publishing the draft starts publish.yml. ci.yml has already run the tests on six systems, so the workflow does not repeat them.",
       "tags": [
-        "ci"
+        "ci",
+        "github-actions",
+        "release",
+        "packaging"
       ],
-      "complexity": "simple",
-      "filePath": ".github/workflows/release.yml"
+      "complexity": "moderate"
     },
     {
-      "id": "file:README.md",
-      "type": "document",
-      "name": "README",
-      "summary": "pipewire plugin overview",
-      "tags": [
-        "docs"
-      ],
-      "complexity": "simple",
-      "filePath": "README.md"
-    },
-    {
-      "id": "file:CHANGELOG.md",
-      "type": "document",
-      "name": "CHANGELOG",
-      "summary": "Version history",
-      "tags": [
-        "docs"
-      ],
-      "complexity": "simple",
-      "filePath": "CHANGELOG.md"
-    },
-    {
-      "id": "file:CONTRIBUTING.md",
-      "type": "document",
-      "name": "CONTRIBUTING",
-      "summary": "Contributor guidelines",
-      "tags": [
-        "docs"
-      ],
-      "complexity": "simple",
-      "filePath": "CONTRIBUTING.md"
-    },
-    {
-      "id": "file:Cargo.toml",
-      "type": "config",
+      "id": "config:Cargo.toml",
       "name": "Cargo.toml",
-      "summary": "Dependencies",
+      "type": "config",
+      "filePath": "Cargo.toml",
+      "summary": "The crate manifest: oxiguitar-audio-pipewire-plugin 0.4.1, edition 2024, rust-version 1.99, GPL-3.0-or-later, publish = false, its own workspace. An ordinary library for tests, and audio-pipewire.oxp when built with --features oxp --crate-type cdylib (build-oxp.sh, which builds it only for linux, as the manifest's conditions say). Dependencies by git tag: the SDK oxiguitar-plugin at v0.29.0 (plugin interface 3.3); under cfg(target_os = \"linux\"), oxiguitar-audio-cpal at v0.4.2 (the shared audio layer, naming the same SDK tag, so the two move together) and cpal 0.18.2 with its pipewire feature; oxiguitar-plugin-test at v0.29.0 for the contract suite. Lints deny unsafe (export_plugin! allows it on its two attributes only) and warn on missing docs; the release profile is thin LTO, one codegen unit, stripped symbols, and panic = unwind so a panic is caught and reported as an error instead of closing OxiGuitar.",
       "tags": [
-        "config"
+        "config",
+        "rust",
+        "dependencies"
       ],
-      "complexity": "simple",
-      "filePath": "Cargo.toml"
+      "complexity": "simple"
     },
     {
-      "id": "file:clippy.toml",
-      "type": "config",
+      "id": "config:clippy.toml",
       "name": "clippy.toml",
-      "summary": "Clippy config",
+      "type": "config",
+      "filePath": "clippy.toml",
+      "summary": "Clippy configuration: msrv = 1.99 (matching rust-version and CI's MSRV), and unwrap, expect, panic and indexing/slicing are allowed in tests (allow-unwrap-in-tests and friends), so test code stays readable while library code must handle errors properly.",
       "tags": [
-        "config"
+        "config",
+        "clippy",
+        "linting"
       ],
-      "complexity": "simple",
-      "filePath": "clippy.toml"
+      "complexity": "simple"
     },
     {
-      "id": "file:deny.toml",
-      "type": "config",
+      "id": "config:deny.toml",
       "name": "deny.toml",
-      "summary": "Cargo deny",
+      "type": "config",
+      "filePath": "deny.toml",
+      "summary": "cargo-deny configuration: CI fails on any dependency whose license is not listed here (every listed license is compatible with GPL-3.0-or-later, per CREDITS.md), on known security advisories (advisories version 2, yanked = deny, no ignores), and on crates from unknown sources (unknown-git deny — this plugin's deny.toml allows both OxiGuitar's and the shared audio layer's git sources). The graph covers all features and the six targets OxiGuitar builds and ships (Linux, Windows and macOS on x86_64 and ARM64), so dependencies no build of ours compiles — like rav1e's libfuzzer-sys, which exists only under cfg(fuzzing) — are not counted.",
       "tags": [
-        "config"
+        "config",
+        "licences",
+        "security",
+        "cargo-deny"
       ],
-      "complexity": "simple",
-      "filePath": "deny.toml"
+      "complexity": "moderate"
     },
     {
-      "id": "file:rustfmt.toml",
-      "type": "config",
-      "name": "rustfmt.toml",
-      "summary": "Rustfmt config",
-      "tags": [
-        "config"
-      ],
-      "complexity": "simple",
-      "filePath": "rustfmt.toml"
-    },
-    {
-      "id": "file:manifest.json",
-      "type": "config",
+      "id": "config:manifest.json",
       "name": "manifest.json",
-      "summary": "Plugin manifest",
+      "type": "config",
+      "filePath": "manifest.json",
+      "summary": "The plugin manifest: id oxiguitar.audio-pipewire, name 'PipeWire audio', version 0.4.1, interface 3.0, GPL-3.0-or-later, and the manual key (https://mateusrdp.github.io/oxiguitar-pipewire/) where OxiGuitar's AI assistant reads how to use the plugin. Conditions limit the plugin to linux; its one service is the audio-device service pipewire, priority 20 — the player sends its sound there, and OxiGuitar falls back to oxiguitar-alsa where PipeWire isn't running.",
       "tags": [
-        "config"
+        "config",
+        "plugin",
+        "manifest"
       ],
-      "complexity": "simple",
-      "filePath": "manifest.json"
+      "complexity": "simple"
+    },
+    {
+      "id": "config:rustfmt.toml",
+      "name": "rustfmt.toml",
+      "type": "config",
+      "filePath": "rustfmt.toml",
+      "summary": "rustfmt configuration: edition 2024, max_width = 100, use_field_init_shorthand = true. CI checks formatting with cargo fmt --all --check.",
+      "tags": [
+        "config",
+        "rustfmt",
+        "formatting"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:CLAUDE.md",
+      "name": "CLAUDE.md",
+      "type": "document",
+      "filePath": "CLAUDE.md",
+      "summary": "Standing rules for agent sessions working on this repository (part of OxiGuitar): read claude/START-HERE.md in OxiGuitar's claude.ai project first — it is the source of truth for decisions; libraries exactly as published (no forks, no patches, no vendored or edited copies, never wait for upstream changes); never commit the corpus or publish renders of it; no telemetry, uploads or downloads by the app; no emojis anywhere; commits carry no trailers and no sign-off; keep README.md up to date; the maintainer merges PRs and creates v* tags (give step-by-step git instructions with exact commands); stack PRs to save CI runs; open PRs with the REST API; send test-build links with their expiry dates; locally only rustc 1.97 (lower rust-version for nested plugin builds, always restore 1.99); check test runs by the exit code and every FAILED line; never rewrite a pushed branch or rebase the maintainer's commits without asking; every feature comes with its tests and a row on the manual's Features page in the same PR, corpus tests use tests/support/corpus.rs, and python3 scripts/test-all.py runs before every PR; update START-HERE.md at the end of the session. This repository: develop (default; pull requests, squash merges, ci-success required) and main (merge commits from develop only); nothing from here goes on crates.io, ever — the SDK is a git dependency on a tag of OxiGuitar's repository; Rust 1.99 from rustup.",
+      "tags": [
+        "documentation",
+        "agents",
+        "conventions"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:CONTRIBUTING.md",
+      "name": "CONTRIBUTING.md",
+      "type": "document",
+      "filePath": "CONTRIBUTING.md",
+      "summary": "How every pull request meets this repository first (the rest follows OxiGuitar's contributing guide): branch from develop and open PRs against it; feature branches are squash-merged into develop, and develop reaches main only by the maintainer's merge commit and v* tags; CI must be green — ci-success sums up every other job. Every feature has tests and a row on the manual's Features page (docs/manual/src/features.md) naming them, in the same pull request; run python3 scripts/test-all.py before opening one. Contributors keep the copyright on what they contribute.",
+      "tags": [
+        "documentation",
+        "contributing",
+        "conventions"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:README.md",
+      "name": "README.md",
+      "type": "document",
+      "filePath": "README.md",
+      "summary": "The repository's front page: oxiguitar-pipewire is OxiGuitar's PipeWire audio output plugin — it plays OxiGuitar's sound through PipeWire, the sound server of current Linux desktops, with the lowest latency of the Linux outputs, and OxiGuitar falls back to oxiguitar-alsa where PipeWire isn't running. The plugin file is audio-pipewire.oxp (id oxiguitar.audio-pipewire), Linux only, built on Ubuntu 24.04 so it needs glibc 2.39 or newer; it shares its stream code with the other three output plugins through oxiguitar-audio-cpal, and uploads and downloads nothing. Sections: Manual, Install (release zips, .deb and .rpm per processor), Build and test (Rust 1.99; the SDK and the audio layer by git tag v0.29.0 and v0.4.2, moved together; cargo test, build-oxp.sh, python3 scripts/test-all.py), History (the plugin lived in OxiGuitar's repository until 0.11.0), Credits and Licence (GPL-3.0-or-later).",
+      "tags": [
+        "documentation",
+        "overview"
+      ],
+      "complexity": "simple"
     },
     {
       "id": "file:build-oxp.sh",
-      "type": "script",
       "name": "build-oxp.sh",
-      "summary": "Build script",
+      "type": "file",
+      "filePath": "build-oxp.sh",
+      "summary": "Builds the plugin's release file for the system it runs on: dist/audio-pipewire-VERSION-SYSTEM-ARCH.oxp, named the way OxiGuitar's plugins are. cargo pkgid gives the version and rustc -vV the host; the pack function makes the .oxp — an uncompressed tar holding manifest.json first, then the library (a cdylib built with --features oxp, linux only as the manifest's conditions say) as plugin.so, plugin.dll or plugin.dylib, then the ui and assets folders if there are any — following the file format of mateusrdp/oxiguitar#347. .github/workflows/release.yml runs it.",
       "tags": [
-        "script"
+        "build",
+        "shell",
+        "packaging"
       ],
-      "complexity": "simple",
-      "filePath": "build-oxp.sh"
+      "complexity": "moderate"
     },
     {
-      "id": "file:CLAUDE.md",
+      "id": "document:docs/manual/src/README.md",
+      "name": "README.md",
       "type": "document",
-      "name": "CLAUDE",
-      "summary": "Dev guidelines",
+      "filePath": "docs/manual/src/README.md",
+      "summary": "The manual's overview: the plugin is what gets OxiGuitar's sound out of the speakers or headphones on Linux, by handing the finished sound to PipeWire, the sound server of current Linux desktops (GNOME and KDE use it by default). It uploads and downloads nothing; it has the lowest delay of the Linux outputs, and where PipeWire isn't running OxiGuitar falls back to the ALSA output plugin. It also explains what an audio output does — a stream of about 48,000 numbers a second for each speaker, handed to the sound card in small batches always on time — and why each system's sound system gets its own plugin.",
       "tags": [
-        "docs"
+        "documentation",
+        "overview"
       ],
-      "complexity": "simple",
-      "filePath": "CLAUDE.md"
+      "complexity": "simple"
     },
     {
-      "id": "file:docs/manual/src/SUMMARY.md",
-      "type": "document",
+      "id": "document:docs/manual/src/SUMMARY.md",
       "name": "SUMMARY.md",
-      "summary": "Table of contents",
-      "tags": [
-        "docs"
-      ],
-      "complexity": "simple",
-      "filePath": "docs/manual/src/SUMMARY.md"
-    },
-    {
-      "id": "file:docs/manual/src/README.md",
       "type": "document",
-      "name": "README",
-      "summary": "Manual intro",
+      "filePath": "docs/manual/src/SUMMARY.md",
+      "summary": "The mdBook table of contents, in the order the book reads it: the overview (README.md), then How to use it (use-cases), Architecture and strategy (how-it-works), Requirements and assumptions (requirements), Installing (install), Features and their tests (features), Testing (testing) and Credits (credits) — the eight pages of the manual.",
       "tags": [
-        "docs"
+        "documentation",
+        "mdbook",
+        "table-of-contents"
       ],
-      "complexity": "simple",
-      "filePath": "docs/manual/src/README.md"
+      "complexity": "simple"
     },
     {
-      "id": "file:docs/manual/src/features.md",
+      "id": "document:docs/manual/src/credits.md",
+      "name": "credits.md",
       "type": "document",
-      "name": "Features",
-      "summary": "Feature list",
+      "filePath": "docs/manual/src/credits.md",
+      "summary": "Thanks to the work the plugin is built on: OxiGuitar's plugin SDK (oxiguitar-plugin, and oxiguitar-plugin-test for the tests), the shared audio layer oxiguitar-audio-cpal, cpal (devices and the audio stream on every system), pipewire-rs (talks to PipeWire, pipewire and libspa) and Rust itself — each with its authors and licence; PipeWire itself as the sound server the plugin only calls; and the tools mdBook (builds the manual) and cargo-deny (checks licences). Thanks to the RustAudio community for cpal and to the people behind PipeWire.",
       "tags": [
-        "docs"
+        "documentation",
+        "credits"
       ],
-      "complexity": "simple",
-      "filePath": "docs/manual/src/features.md"
+      "complexity": "simple"
     },
     {
-      "id": "file:docs/manual/src/install.md",
+      "id": "document:docs/manual/src/features.md",
+      "name": "features.md",
       "type": "document",
-      "name": "Installation",
-      "summary": "Install guide",
+      "filePath": "docs/manual/src/features.md",
+      "summary": "Everything the plugin does, and the tests that check it, as a table the Features-page check in scripts/test-all.py verifies (a feature naming no test, or a test that doesn't exist, fails the run): the PipeWire output (the audio-device service pipewire and nothing else), probing that says whether there is an output and why not when there isn't, listing the system's output devices for the footer's chooser, refusing wrong requests with an error instead of a crash, the manifest limiting the plugin to linux, and the .oxp file keeping the plugin contract against this repository's SDK and the newest OxiGuitar release. The plugin is a thin layer — opening, feeding and closing the stream is oxiguitar-audio-cpal's code — so the tests check everything up to the sound card.",
       "tags": [
-        "docs"
+        "documentation",
+        "testing",
+        "features"
       ],
-      "complexity": "simple",
-      "filePath": "docs/manual/src/install.md"
+      "complexity": "moderate"
     },
     {
-      "id": "file:docs/manual/src/usage.md",
+      "id": "document:docs/manual/src/how-it-works.md",
+      "name": "how-it-works.md",
       "type": "document",
-      "name": "Usage",
-      "summary": "Usage guide",
+      "filePath": "docs/manual/src/how-it-works.md",
+      "summary": "The plugin's architecture and strategy: it gives OxiGuitar a list of devices and an audio stream, built on cpal through the shared oxiguitar-audio-cpal layer, using cpal's PipeWire host; the strategy is one output plugin per system's sound API, so each can be installed, updated and left out on its own. Current limitations: it needs glibc 2.39 or newer (PipeWire's headers don't build on Ubuntu 22.04; the AppImage plays through ALSA), there is no JACK-style routing from OxiGuitar, and the system's sound must already work — the plugin doesn't repair or configure PipeWire. Left out on purpose: a sound library of our own, one plugin for every system, and recording. Where you can help: testing on real hardware and lower latency settings.",
       "tags": [
-        "docs"
+        "documentation",
+        "architecture"
       ],
-      "complexity": "simple",
-      "filePath": "docs/manual/src/usage.md"
+      "complexity": "moderate"
     },
     {
-      "id": "file:docs/manual/src/architecture.md",
+      "id": "document:docs/manual/src/install.md",
+      "name": "install.md",
       "type": "document",
-      "name": "Architecture",
-      "summary": "Architecture overview",
+      "filePath": "docs/manual/src/install.md",
+      "summary": "How to install the plugin: from a release (a zip per Linux processor — x86_64 and ARM64 — plus a .deb, an .rpm and a Flatpak for each, with SHA256SUMS to check the downloads), by copying audio-pipewire.oxp into ~/.local/share/oxiguitar/plugins/ (Tools → Plugins… then lists what OxiGuitar found, and switches it off or deletes it), or from the signed oxiguitar-packages repository on GitHub Pages with apt or dnf — the package is called oxiguitar-pipewire, and normal system updates keep it current. It needs OxiGuitar first.",
       "tags": [
-        "docs"
+        "documentation",
+        "installation"
       ],
-      "complexity": "moderate",
-      "filePath": "docs/manual/src/architecture.md"
+      "complexity": "simple"
     },
     {
-      "id": "file:docs/manual/src/testing.md",
+      "id": "document:docs/manual/src/requirements.md",
+      "name": "requirements.md",
       "type": "document",
-      "name": "Testing",
-      "summary": "Testing guide",
+      "filePath": "docs/manual/src/requirements.md",
+      "summary": "What the plugin needs and assumes: OxiGuitar 0.25 or later (the plugin asks for interface 3.0), Linux on x86_64 or ARM64 with libpipewire-0.3, which every PipeWire desktop has, and glibc 2.39 or newer because the plugin is built on Ubuntu 24.04 — PipeWire's headers don't build on 22.04, and the AppImage, built on 22.04, plays through ALSA instead. It assumes the system's sound is working already (the plugin doesn't repair it) and that the desktop uses PipeWire; if it doesn't, use the ALSA plugin.",
       "tags": [
-        "docs"
+        "documentation",
+        "requirements"
       ],
-      "complexity": "simple",
-      "filePath": "docs/manual/src/testing.md"
+      "complexity": "simple"
     },
     {
-      "id": "file:docs/manual/src/credits.md",
+      "id": "document:docs/manual/src/testing.md",
+      "name": "testing.md",
       "type": "document",
-      "name": "Credits",
-      "summary": "Acknowledgments",
+      "filePath": "docs/manual/src/testing.md",
+      "summary": "How to run every test with one command, python3 scripts/test-all.py, on your own machine: cargo test over the whole workspace, the plugin against the newest release of OxiGuitar (fetched once into a cache folder shared by every OxiGuitar repository, oxiguitar-cli and oxiguitar-plugin-test built, this repository's plugin file built and the plugin contract run on it), and a check of the Features page. It needs Rust, git, Python 3.8 or newer, and on Linux libasound2-dev, libpipewire-0.3-dev and libclang-dev; it tests only the system and processor it runs on and says so for the rest (those are not failures), and this repository is linux only, so elsewhere the script stops. Output: summary.md and test-all.log in target/test-all/<date>-<time>/; exit 0 passed, 1 failed, 2 could not start.",
       "tags": [
-        "docs"
+        "documentation",
+        "testing"
       ],
-      "complexity": "simple",
-      "filePath": "docs/manual/src/credits.md"
+      "complexity": "moderate"
     },
     {
-      "id": "file:docs/manual/src/contributing.md",
+      "id": "document:docs/manual/src/use-cases.md",
+      "name": "use-cases.md",
       "type": "document",
-      "name": "Contributing",
-      "summary": "Dev guidelines",
+      "filePath": "docs/manual/src/use-cases.md",
+      "summary": "There is nothing to set up: install the plugin, and OxiGuitar plays through it. The player's Output list (at the top of the window) picks the device when there is more than one — System default follows whatever the system is set to — and Tools → Plugins… shows whether the plugin was found and loaded. Without an audio output plugin the player buttons stay greyed out, and OxiGuitar says so when it starts.",
       "tags": [
-        "docs"
+        "documentation",
+        "usage"
       ],
-      "complexity": "simple",
-      "filePath": "docs/manual/src/contributing.md"
+      "complexity": "simple"
     },
     {
-      "id": "file:.github/dependabot.yml",
-      "type": "config",
+      "id": "class:scripts/test-all.py:Cargo",
+      "type": "class",
+      "name": "Cargo",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        312,
+        469
+      ],
+      "summary": "Drives cargo for the Rust half of the run: builds every test binary with cargo test --no-run (learning which package and target each one is from the JSON compiler-artifact messages), lists the tests that would run and the ignored ones, then runs them with --no-fail-fast, parsing results, failure output and crashes as they stream.",
+      "tags": [
+        "cargo",
+        "testing",
+        "rust"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:scripts/test-all.py:Out",
+      "type": "class",
+      "name": "Out",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        69,
+        136
+      ],
+      "summary": "The terminal and the log file: every line goes to both, with colour and a redrawn progress bar on a real terminal (or a line every 30 s otherwise), a lock so streamed output from threads stays intact, and ANSI sequences turned on for Windows consoles.",
+      "tags": [
+        "output",
+        "logging",
+        "progress-bar"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:src/lib.rs:Audio",
+      "name": "Audio",
+      "type": "class",
+      "filePath": "src/lib.rs",
+      "lineRange": [
+        14,
+        17
+      ],
+      "summary": "The plugin type: a struct holding the shared CpalDevice (linux only), implementing Plugin (start, service) and Service (probe, call) by delegating to it, and exported with export_plugin!. Off linux it holds no device and answers that it runs only on linux.",
+      "tags": [
+        "rust",
+        "plugin",
+        "audio"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:.github/dependabot.yml",
       "name": "dependabot.yml",
-      "summary": "Automated dependency updates",
-      "tags": [
-        "config"
-      ],
-      "complexity": "simple",
-      "filePath": ".github/dependabot.yml"
-    },
-    {
-      "id": "file:.github/pull_request_template.md",
-      "type": "docs",
-      "name": "PR template",
-      "summary": "PR checklist",
-      "tags": [
-        "docs"
-      ],
-      "complexity": "simple",
-      "filePath": ".github/pull_request_template.md"
-    },
-    {
-      "id": "file:docs/manual/book.toml",
       "type": "config",
-      "name": "book.toml",
-      "summary": "mdBook config",
+      "filePath": ".github/dependabot.yml",
+      "summary": "Dependabot: weekly version-update pull requests into develop for the Rust crates (cargo) and the workflows' actions (github-actions), five open at a time each. The oxiguitar-* crates are ignored — the SDK and the shared audio layer oxiguitar-audio-cpal come from git tags, moved by hand and together (the audio layer first): the SDK tag must be the audio layer's own, or the build sees two Host types. Dependabot reads a tag against the crates' own versions, proposes other tags and fails to resolve them, so it leaves them all alone.",
       "tags": [
-        "config"
+        "config",
+        "dependabot",
+        "ci"
       ],
-      "complexity": "simple",
-      "filePath": "docs/manual/book.toml"
+      "complexity": "simple"
+    },
+    {
+      "id": "config:docs/manual/book.toml",
+      "name": "book.toml",
+      "type": "config",
+      "filePath": "docs/manual/book.toml",
+      "summary": "The mdBook configuration of the manual: title 'PipeWire audio output plugin manual', src = src (the pages land in docs/manual/book/, which git ignores). HTML output: the repository URL and an edit-url-template pointing at develop, the light theme with navy as the preferred dark theme, no section labels, search enabled. Build it locally with mdbook build docs/manual; .github/workflows/docs.yml publishes it to GitHub Pages.",
+      "tags": [
+        "config",
+        "mdbook",
+        "documentation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:tests/suite.json",
+      "name": "suite.json",
+      "type": "config",
+      "filePath": "tests/suite.json",
+      "summary": "The test suite's pointer for this plugin's repository: the repository mateusrdp/oxiguitar-pipewire, the suite limited to linux (os), and the one plugin entry — name audio-pipewire, package oxiguitar-audio-pipewire-plugin, library oxiguitar_audio_pipewire_plugin, linux only — that scripts/test-all.py builds and runs the plugin contract on, against the newest OxiGuitar release. The runner itself is the shared scripts/test-all.py, changed in all of OxiGuitar's repositories at once.",
+      "tags": [
+        "config",
+        "testing",
+        "suite"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:.github/pull_request_template.md",
+      "name": "pull_request_template.md",
+      "type": "document",
+      "filePath": ".github/pull_request_template.md",
+      "summary": "The pull request template: What changed (one or two sentences, linking the issue or roadmap item, e.g. FMT-6, M0), How to try it (commands or steps a tester can follow), and a checklist — tests added or updated; docs, CHANGELOG.md and ROADMAP.md updated where relevant; CREDITS.md updated for anything ported or newly depended on; no test-corpus files added, no network use outside user-started downloads.",
+      "tags": [
+        "documentation",
+        "pull-request",
+        "template"
+      ],
+      "complexity": "simple"
     },
     {
       "id": "file:scripts/apt-install.sh",
-      "type": "script",
+      "type": "file",
       "name": "apt-install.sh",
-      "summary": "System dependency installer",
+      "filePath": "scripts/apt-install.sh",
+      "summary": "Installs packages on a GitHub Actions Ubuntu runner without letting a bad mirror fail the job: apt is never stopped for being slow, only for being stuck — its download folders are watched and it is stopped and retried when they stop growing, each retry moves the used mirror to the back of the list, and what a try downloaded stays in apt's cache. The same file in every OxiGuitar repository.",
       "tags": [
-        "script"
+        "ci",
+        "shell",
+        "apt",
+        "infrastructure"
       ],
-      "complexity": "simple",
-      "filePath": "scripts/apt-install.sh"
-    },
-    {
-      "id": "file:scripts/check-dco.sh",
-      "type": "script",
-      "name": "check-dco.sh",
-      "summary": "DCO sign-off checker",
-      "tags": [
-        "script"
-      ],
-      "complexity": "simple",
-      "filePath": "scripts/check-dco.sh"
+      "complexity": "moderate"
     },
     {
       "id": "file:scripts/test-all.py",
-      "type": "script",
+      "type": "file",
       "name": "test-all.py",
-      "summary": "Test runner",
+      "filePath": "scripts/test-all.py",
+      "summary": "Runs every test of the repository with one command, on your own corpus: cargo test over the whole workspace with a progress bar, the plugin against the newest release of OxiGuitar (fetched into a shared cache, built, checked with oxiguitar-plugin-test, and corpus files converted through oxiguitar-cli), the extra stages tests/suite.json names, and a check that every feature on the manual's Features page has a test. Writes summary.md, test-all.log and corpus-*.json to target/test-all/<time>/; exit 0 passed, 1 failed, 2 could not start. The same file in every OxiGuitar repository.",
       "tags": [
-        "script"
+        "testing",
+        "python",
+        "ci",
+        "corpus"
       ],
-      "complexity": "simple",
-      "filePath": "scripts/test-all.py"
+      "complexity": "complex",
+      "languageNotes": "Python 3.8+, standard library only; long-running commands are streamed line by line into the log while a progress bar redraws on the terminal."
     },
     {
       "id": "file:src/lib.rs",
-      "type": "file",
       "name": "lib.rs",
-      "summary": "pipewire lib.rs",
+      "type": "file",
+      "filePath": "src/lib.rs",
+      "summary": "The plugin itself: pub struct Audio, holding a oxiguitar_audio_cpal::CpalDevice under cfg(target_os = \"linux\"). Its Plugin impl starts the plugin with a CpalDevice on cpal's PipeWire host and offers the one service (interface audio-device, id pipewire); its Service impl delegates probe and call to the device, and off linux probe answers Unavailable and call an Unsupported error, both saying it runs only on linux — so the crate builds and its tests run on every system while the service is never available there. export_plugin!(Audio) generates the plugin's entry point. The five inline tests cover the offered service, probing, listing the outputs, refusing wrong requests and the elsewhere message.",
       "tags": [
-        "rust"
+        "rust",
+        "audio",
+        "pipewire",
+        "service",
+        "tested"
       ],
-      "complexity": "moderate",
-      "filePath": "src/lib.rs"
+      "complexity": "moderate"
     },
     {
       "id": "file:tests/contract.rs",
-      "type": "file",
       "name": "contract.rs",
-      "summary": "pipewire contract.rs",
+      "type": "file",
+      "filePath": "tests/contract.rs",
+      "summary": "The contract suite, linux only (a cfg gate — the plugin's manifest limits it to linux): it builds this crate as an .oxp file with oxiguitar-plugin-test (target/oxp/audio-pipewire.oxp) and checks it through OxiGuitar's own plugin host, as the app would load it; the_plugin_file_keeps_the_contract prints the report and fails the run on any failed check. cargo test runs it with the rest; scripts/test-all.py runs the same contract against the newest release of OxiGuitar.",
       "tags": [
+        "testing",
+        "contract",
         "rust"
       ],
-      "complexity": "simple",
-      "filePath": "tests/contract.rs"
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/apt-install.sh:rotate_mirrors",
+      "type": "function",
+      "name": "rotate_mirrors",
+      "filePath": "scripts/apt-install.sh",
+      "lineRange": [
+        95,
+        124
+      ],
+      "summary": "Moves the mirror with the best priority to the back of /etc/apt/apt-mirrors.txt and renumbers the list, so the next try fetches from a different mirror; mirrors without a priority count as last, as apt does.",
+      "tags": [
+        "apt",
+        "mirrors",
+        "ci"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/apt-install.sh:watched_apt",
+      "type": "function",
+      "name": "watched_apt",
+      "filePath": "scripts/apt-install.sh",
+      "lineRange": [
+        66,
+        91
+      ],
+      "summary": "Runs apt-get in the background while watching the bytes in its download folders: returns apt's status when it finishes, or 124 after killing it when nothing has downloaded for STALL seconds (default 120).",
+      "tags": [
+        "apt",
+        "watchdog",
+        "ci"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:build_plugin_files",
+      "type": "function",
+      "name": "build_plugin_files",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        773,
+        799
+      ],
+      "summary": "Builds this repository's plugins as .oxp files for this system (or the bare library for an older core that reads it), packing each with pack_plugin.",
+      "tags": [
+        "build",
+        "plugin",
+        "oxp"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:cache_dir",
+      "type": "function",
+      "name": "cache_dir",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        686,
+        697
+      ],
+      "summary": "Where fetched releases of the core are kept between runs, shared by every OxiGuitar repository on the machine (~/.cache/oxiguitar-test-all, the macOS and Windows cache folders, or OXIGUITAR_TEST_CACHE).",
+      "tags": [
+        "cache",
+        "platform",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:cargo_with_progress",
+      "type": "function",
+      "name": "cargo_with_progress",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        668,
+        683
+      ],
+      "summary": "Runs a cargo command with --message-format=json-render-diagnostics, counting compiler-artifact messages to drive a progress bar.",
+      "tags": [
+        "cargo",
+        "progress-bar",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:check_features",
+      "type": "function",
+      "name": "check_features",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        589,
+        619
+      ],
+      "summary": "Checks every feature on the Features page names at least one test and every test it names exists; tokens may be system-qualified (linux:...) or name a stage:, and tests for other systems are listed separately, not as problems.",
+      "tags": [
+        "features",
+        "validation",
+        "testing"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:corpus_through_core",
+      "type": "function",
+      "name": "corpus_through_core",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        880,
+        971
+      ],
+      "summary": "The big corpus stage: every corpus file through the newest core's oxiguitar-cli in a scratch OXIGUITAR_HOME — detected, read with info, then converted to each of our formats and read back twice more, the third trip changing nothing the second wrote; writes corpus-through-core.json with a failure per file (size, SHA-256, last error lines).",
+      "tags": [
+        "corpus",
+        "conversion",
+        "testing",
+        "cli"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:scripts/test-all.py:describe_corpus",
+      "type": "function",
+      "name": "describe_corpus",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        262,
+        280
+      ],
+      "summary": "Walks the corpus folder recursively and logs every file's path, size and SHA-256 (skipping hashes above 64 MB), returning totals by extension for the summary.",
+      "tags": [
+        "corpus",
+        "hashing",
+        "reporting"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:env_info",
+      "type": "function",
+      "name": "env_info",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        977,
+        1013
+      ],
+      "summary": "The environment block of the summary: runner version, repository, date, system, python, rustc, cargo, git commit, branch and dirty state, options, set OXIGUITAR_* variables, and corpus totals.",
+      "tags": [
+        "reporting",
+        "environment",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:fetch_readers",
+      "type": "function",
+      "name": "fetch_readers",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        863,
+        877
+      ],
+      "summary": "Downloads the newest releases of other format plugins through the core release's own scripts/released-plugins.sh, so files of their formats can be written in ours.",
+      "tags": [
+        "readers",
+        "download",
+        "corpus"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:info_text",
+      "type": "function",
+      "name": "info_text",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        830,
+        848
+      ],
+      "summary": "oxiguitar-cli info --bars on a score file: the score's structure bar by bar, with the file's own name replaced by FILE and the import log left out, so two readings of the same file compare equal.",
+      "tags": [
+        "cli",
+        "comparison",
+        "corpus"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:latest_core_tag",
+      "type": "function",
+      "name": "latest_core_tag",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        629,
+        651
+      ],
+      "summary": "The tag of the newest published release of OxiGuitar (pre-releases count, until v1.0): GitHub's releases API first, falling back to git ls-remote when the API does not answer.",
+      "tags": [
+        "github",
+        "releases",
+        "network"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        1159,
+        1385
+      ],
+      "summary": "The entry point: parses options, loads suite.json, sets up the corpus and environment, skips everything for a plugin of another system, then runs the setup steps, the cargo build, list and run, the plugin stages (core, plugin files, contract, corpus through the core), suite.json's extra stages, the features-page check, and writes the summary; returns 0 passed, 1 failed, 2 could not start.",
+      "tags": [
+        "entry-point",
+        "orchestration",
+        "testing"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:scripts/test-all.py:pack_plugin",
+      "type": "function",
+      "name": "pack_plugin",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        749,
+        770
+      ],
+      "summary": "Writes a plugin .oxp file: an uncompressed ustar tar of the manifest as manifest.json, the built library as plugin.so, plugin.dll or plugin.dylib, then the ui and assets folders in name order — the file format OxiGuitar 0.23 and later read.",
+      "tags": [
+        "packaging",
+        "tar",
+        "oxp"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:parse_features",
+      "type": "function",
+      "name": "parse_features",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        558,
+        579
+      ],
+      "summary": "Reads the manual's Features page tables into (feature, [test ids]) rows, taking the test names from the Tests column's backticked tokens.",
+      "tags": [
+        "features",
+        "parsing",
+        "documentation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:plugin_names",
+      "type": "function",
+      "name": "plugin_names",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        851,
+        860
+      ],
+      "summary": "The names this repository's plugin manifests give (what oxiguitar-cli detect prints), read from each manifest.",
+      "tags": [
+        "plugin",
+        "manifest",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:prepare_core",
+      "type": "function",
+      "name": "prepare_core",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        700,
+        735
+      ],
+      "summary": "A checkout of the core — the newest release into the shared cache, or the --core DIR the user gives — with oxiguitar-cli and oxiguitar-plugin-test built; returns None with a note when it cannot be had (no network, or the core does not build here).",
+      "tags": [
+        "core",
+        "build",
+        "cache"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:run_capture",
+      "type": "function",
+      "name": "run_capture",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        151,
+        164
+      ],
+      "summary": "Runs a short command and returns (exit status, output), never raising: 127 when the program is not found, 124 on timeout, 126 on other OS errors. Resolves the program along PATH first, so Windows does not pick up System32's bash before Git's.",
+      "tags": [
+        "subprocess",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:run_contract",
+      "type": "function",
+      "name": "run_contract",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        802,
+        827
+      ],
+      "summary": "Runs the newest core's oxiguitar-plugin-test checker on each built plugin file, with the plugins they need beside them (--with), collecting FAIL lines; skipped when the checker cannot load them.",
+      "tags": [
+        "contract",
+        "testing",
+        "plugin"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:run_setup",
+      "type": "function",
+      "name": "run_setup",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        523,
+        549
+      ],
+      "summary": "Runs a setup step from suite.json before the build: fetches or builds something the tests need, and with env_from_stdout turns the step's last printed line into an environment variable for everything after it.",
+      "tags": [
+        "testing",
+        "setup",
+        "suite"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:run_stage",
+      "type": "function",
+      "name": "run_stage",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        475,
+        520
+      ],
+      "summary": "Runs one command from suite.json's stages: skipped when it is for another system, needs a missing tool, or its ready check fails; an advisory stage (a speed budget) that fails is reported but does not fail the run.",
+      "tags": [
+        "testing",
+        "stages",
+        "suite"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:stream",
+      "type": "function",
+      "name": "stream",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        167,
+        183
+      ],
+      "summary": "Runs a long command, sending every output line to the log and to a callback as it arrives, and returns its exit status (127 when the program is missing).",
+      "tags": [
+        "subprocess",
+        "streaming",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:tail",
+      "type": "function",
+      "name": "tail",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        1027,
+        1044
+      ],
+      "summary": "The lines worth reading of a failure: backtraces left out (they are in the log), head and tail kept when there are too many.",
+      "tags": [
+        "reporting",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:this_os",
+      "type": "function",
+      "name": "this_os",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        209,
+        218
+      ],
+      "summary": "The OS the tests are built for and run on — linux, macos or windows — read from the Rust host triple, falling back to platform.system().",
+      "tags": [
+        "platform",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:write_summary",
+      "type": "function",
+      "name": "write_summary",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        1047,
+        1153
+      ],
+      "summary": "Writes target/test-all/<time>/summary.md: the result line, environment table, stage table, failure details, contract failures, per-corpus-test tables with failing files and their hashes, the features-page check, and the 'Reporting a problem' steps; returns whether everything passed.",
+      "tags": [
+        "reporting",
+        "summary",
+        "documentation"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "document:CHANGELOG.md",
+      "name": "CHANGELOG.md",
+      "type": "document",
+      "filePath": "CHANGELOG.md",
+      "summary": "The repository's history, Keep a Changelog format, versions by Semantic Versioning. [Unreleased]: serde_json 1.0.157 for RUSTSEC-2026-0649 and RUSTSEC-2026-0650 (a JSON value from untrusted input could overflow the stack; a RawValue read from a map skipped validation), and serde 1.0.230 because serde 1.0.229 (with serde_core and serde_derive) was yanked from crates.io. 0.4.1 (2026-12-07): the manifest names the manual (its new manual key, where OxiGuitar's AI assistant reads how to use the plugin), the SDK at its tag v0.29.0 (plugin interface 3.3) and oxiguitar-audio-cpal at v0.4.2, both naming the same SDK. Earlier entries track plugin interface 1.4 through 2.0 to 3.0, the .oxp file becoming a tar archive, scripts/test-all.py arriving, the knowledge graph analysis, and the plugin leaving OxiGuitar's repository at 0.1.0.",
+      "tags": [
+        "documentation",
+        "changelog"
+      ],
+      "complexity": "simple"
     }
   ],
   "edges": [
     {
-      "source": "file:.github/workflows/ci.yml",
-      "target": "file:.github/workflows/docs.yml",
-      "type": "related",
-      "direction": "bidirectional",
-      "weight": 0.5
-    },
-    {
-      "source": "file:.github/workflows/publish.yml",
-      "target": "file:.github/workflows/release.yml",
-      "type": "related",
-      "direction": "bidirectional",
-      "weight": 0.5
-    },
-    {
-      "source": "file:build-oxp.sh",
-      "target": "file:Cargo.toml",
-      "type": "uses",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "file:deny.toml",
-      "target": "file:Cargo.toml",
-      "type": "validates",
-      "direction": "forward",
-      "weight": 0.9
-    },
-    {
-      "source": "file:manifest.json",
-      "target": "file:Cargo.toml",
-      "type": "references",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:docs/manual/src/SUMMARY.md",
-      "target": "file:docs/manual/src/README.md",
-      "type": "links_to",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "file:docs/manual/src/SUMMARY.md",
-      "target": "file:docs/manual/src/features.md",
-      "type": "links_to",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "file:docs/manual/src/SUMMARY.md",
-      "target": "file:docs/manual/src/install.md",
-      "type": "links_to",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "file:docs/manual/src/SUMMARY.md",
-      "target": "file:docs/manual/src/usage.md",
-      "type": "links_to",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "file:docs/manual/src/SUMMARY.md",
-      "target": "file:docs/manual/src/architecture.md",
-      "type": "links_to",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "file:docs/manual/src/SUMMARY.md",
-      "target": "file:docs/manual/src/testing.md",
-      "type": "links_to",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "file:docs/manual/src/architecture.md",
-      "target": "file:docs/manual/src/features.md",
-      "type": "references",
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "file:scripts/apt-install.sh",
+      "type": "depends_on",
       "direction": "forward",
       "weight": 0.6
     },
     {
-      "source": "file:docs/manual/src/usage.md",
-      "target": "file:docs/manual/src/install.md",
-      "type": "references",
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "file:scripts/test-all.py",
+      "type": "depends_on",
       "direction": "forward",
       "weight": 0.6
     },
     {
-      "source": "file:docs/manual/src/features.md",
-      "target": "file:docs/manual/src/testing.md",
-      "type": "references",
+      "source": "pipeline:.github/workflows/docs.yml",
+      "target": "config:docs/manual/book.toml",
+      "type": "depends_on",
       "direction": "forward",
       "weight": 0.6
     },
     {
-      "source": "file:README.md",
-      "target": "file:docs/manual/src/README.md",
-      "type": "links_to",
+      "source": "pipeline:.github/workflows/release.yml",
+      "target": "file:build-oxp.sh",
+      "type": "depends_on",
       "direction": "forward",
-      "weight": 0.7
+      "weight": 0.6
     },
     {
-      "source": "file:docs/manual/src/testing.md",
-      "target": "file:docs/manual/src/features.md",
+      "source": "config:Cargo.toml",
+      "target": "file:src/lib.rs",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:clippy.toml",
+      "target": "file:src/lib.rs",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:deny.toml",
+      "target": "config:Cargo.toml",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:manifest.json",
+      "target": "file:src/lib.rs",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:rustfmt.toml",
+      "target": "file:src/lib.rs",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "document:CLAUDE.md",
+      "target": "config:Cargo.toml",
       "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:CLAUDE.md",
+      "target": "document:README.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:CLAUDE.md",
+      "target": "pipeline:.github/workflows/ci.yml",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:CONTRIBUTING.md",
+      "target": "file:scripts/test-all.py",
+      "type": "documents",
       "direction": "forward",
       "weight": 0.5
     },
     {
-      "source": "file:docs/manual/src/contributing.md",
-      "target": "file:docs/manual/src/architecture.md",
+      "source": "document:README.md",
+      "target": "document:CONTRIBUTING.md",
       "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:README.md",
+      "target": "file:scripts/test-all.py",
+      "type": "documents",
       "direction": "forward",
       "weight": 0.5
     },
     {
-      "source": "file:docs/manual/src/architecture.md",
-      "target": "file:docs/manual/src/usage.md",
-      "type": "described_in",
+      "source": "document:README.md",
+      "target": "file:src/lib.rs",
+      "type": "documents",
       "direction": "forward",
-      "weight": 0.7
+      "weight": 0.5
     },
     {
-      "source": "file:docs/manual/book.toml",
-      "target": "file:docs/manual/src/SUMMARY.md",
+      "source": "document:docs/manual/src/README.md",
+      "target": "document:docs/manual/src/use-cases.md",
       "type": "references",
       "direction": "forward",
-      "weight": 0.7
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/README.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/credits.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/features.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/how-it-works.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/install.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/requirements.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/testing.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/use-cases.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "document:docs/manual/src/testing.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:scripts/test-all.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:src/lib.rs",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/manual/src/how-it-works.md",
+      "target": "document:docs/manual/src/features.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/how-it-works.md",
+      "target": "document:docs/manual/src/testing.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/how-it-works.md",
+      "target": "file:src/lib.rs",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/manual/src/testing.md",
+      "target": "document:docs/manual/src/features.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/testing.md",
+      "target": "file:scripts/test-all.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "config:.github/dependabot.yml",
+      "target": "config:Cargo.toml",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:tests/suite.json",
+      "target": "file:scripts/test-all.py",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:scripts/apt-install.sh",
+      "target": "function:scripts/apt-install.sh:rotate_mirrors",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/apt-install.sh",
+      "target": "function:scripts/apt-install.sh:watched_apt",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "class:scripts/test-all.py:Cargo",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "class:scripts/test-all.py:Out",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:build_plugin_files",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:cache_dir",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:cargo_with_progress",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:check_features",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:corpus_through_core",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:describe_corpus",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:env_info",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:fetch_readers",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:info_text",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:latest_core_tag",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:pack_plugin",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:parse_features",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:plugin_names",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:prepare_core",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:run_capture",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:run_contract",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:run_setup",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:run_stage",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:stream",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:tail",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:this_os",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:write_summary",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "class:src/lib.rs:Audio",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "class:src/lib.rs:Audio",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
     },
     {
       "source": "file:src/lib.rs",
       "target": "file:tests/contract.rs",
-      "type": "tests",
+      "type": "tested_by",
       "direction": "forward",
-      "weight": 0.8
+      "weight": 0.5
+    },
+    {
+      "source": "document:.github/pull_request_template.md",
+      "target": "document:CHANGELOG.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
     }
   ],
   "layers": [
     {
-      "name": "CI/CD Pipelines",
-      "nodes": [
-        "file:.github/workflows/ci.yml",
-        "file:.github/workflows/docs.yml",
-        "file:.github/workflows/publish.yml",
-        "file:.github/workflows/release.yml"
-      ],
-      "description": "CI/CD Pipelines layer"
+      "id": "layer:plugin-interface",
+      "name": "Plugin Interface",
+      "description": "The plugin itself: the Audio type offering the audio-device service pipewire on cpal's PipeWire host, through the shared oxiguitar-audio-cpal layer, and the manifest that names it, limits it to linux, and points at the manual.",
+      "nodeIds": [
+        "file:src/lib.rs",
+        "config:manifest.json"
+      ]
     },
     {
-      "name": "Documentation",
-      "nodes": [
-        "file:README.md",
-        "file:CHANGELOG.md",
-        "file:CONTRIBUTING.md",
-        "file:docs/manual/src/SUMMARY.md",
-        "file:docs/manual/src/README.md",
-        "file:docs/manual/src/features.md",
-        "file:docs/manual/src/install.md",
-        "file:docs/manual/src/usage.md",
-        "file:docs/manual/src/architecture.md",
-        "file:docs/manual/src/testing.md",
-        "file:docs/manual/src/credits.md",
-        "file:docs/manual/src/contributing.md",
-        "file:docs/manual/book.toml"
-      ],
-      "description": "Documentation layer"
-    },
-    {
-      "name": "Configuration",
-      "nodes": [
-        "file:Cargo.toml",
-        "file:clippy.toml",
-        "file:deny.toml",
-        "file:rustfmt.toml"
-      ],
-      "description": "Configuration layer"
-    },
-    {
-      "name": "Plugin Source",
-      "nodes": [
-        "file:manifest.json",
-        "file:CLAUDE.md",
-        "file:.github/dependabot.yml",
-        "file:.github/pull_request_template.md",
-        "file:src/lib.rs"
-      ],
-      "description": "Plugin Source layer"
-    },
-    {
-      "name": "Scripts",
-      "nodes": [
-        "file:build-oxp.sh",
-        "file:scripts/apt-install.sh",
-        "file:scripts/check-dco.sh",
-        "file:scripts/test-all.py"
-      ],
-      "description": "Scripts layer"
-    },
-    {
-      "name": "Test Infrastructure",
-      "nodes": [
+      "id": "layer:testing",
+      "name": "Testing",
+      "description": "The test runner and the suite's repository pointer: scripts/test-all.py (the same file in every repository), tests/suite.json, and the contract suite that builds the .oxp file and checks it through OxiGuitar's own plugin host.",
+      "nodeIds": [
+        "file:scripts/test-all.py",
+        "config:tests/suite.json",
         "file:tests/contract.rs"
-      ],
-      "description": "Test Infrastructure layer"
+      ]
+    },
+    {
+      "id": "layer:build-and-packaging",
+      "name": "Build and Packaging",
+      "description": "The crate manifest, the toolchain and licence policies, the .oxp packer, and the CI package installer: Cargo.toml, clippy.toml, deny.toml, rustfmt.toml, build-oxp.sh and scripts/apt-install.sh.",
+      "nodeIds": [
+        "config:Cargo.toml",
+        "config:clippy.toml",
+        "config:deny.toml",
+        "config:rustfmt.toml",
+        "file:build-oxp.sh",
+        "file:scripts/apt-install.sh"
+      ]
+    },
+    {
+      "id": "layer:ci-and-scripts",
+      "name": "CI and Scripts",
+      "description": "The workflows and the update bot: CI (formatting, lint, the six-system test matrix, the Features page, cargo-deny), the manual build and publish, the release test builds and draft releases, the release publish, and dependabot.",
+      "nodeIds": [
+        "pipeline:.github/workflows/ci.yml",
+        "pipeline:.github/workflows/docs.yml",
+        "pipeline:.github/workflows/publish.yml",
+        "pipeline:.github/workflows/release.yml",
+        "config:.github/dependabot.yml"
+      ]
+    },
+    {
+      "id": "layer:project-docs",
+      "name": "Project Documentation",
+      "description": "The repository's own documents: the README, the changelog, the contributing guide, the agent standing rules and the pull request template.",
+      "nodeIds": [
+        "document:README.md",
+        "document:CHANGELOG.md",
+        "document:CONTRIBUTING.md",
+        "document:CLAUDE.md",
+        "document:.github/pull_request_template.md"
+      ]
+    },
+    {
+      "id": "layer:documentation",
+      "name": "Documentation",
+      "description": "The mdBook manual and its configuration: the overview, how to use it, architecture and strategy, requirements and assumptions, installing, features and their tests, testing and credits.",
+      "nodeIds": [
+        "config:docs/manual/book.toml",
+        "document:docs/manual/src/README.md",
+        "document:docs/manual/src/SUMMARY.md",
+        "document:docs/manual/src/use-cases.md",
+        "document:docs/manual/src/how-it-works.md",
+        "document:docs/manual/src/requirements.md",
+        "document:docs/manual/src/install.md",
+        "document:docs/manual/src/features.md",
+        "document:docs/manual/src/testing.md",
+        "document:docs/manual/src/credits.md"
+      ]
     }
   ],
   "tour": [
     {
-      "title": "Plugin Overview",
-      "nodeId": "file:README.md",
-      "summary": "oxiguitar-pipewire plugin overview",
-      "layer": "Documentation"
+      "order": 1,
+      "title": "Project Overview",
+      "description": "Start with README.md: oxiguitar-pipewire is OxiGuitar's PipeWire audio output plugin — it plays OxiGuitar's sound through PipeWire, the sound server of current Linux desktops, with the lowest latency of the Linux outputs, and OxiGuitar falls back to oxiguitar-alsa where PipeWire isn't running. The plugin file is audio-pipewire.oxp, Linux only, built on Ubuntu 24.04 (glibc 2.39 or newer); it shares its stream code with the other three output plugins through oxiguitar-audio-cpal, and uploads and downloads nothing. The manual's front page explains what an audio output does in OxiGuitar.",
+      "nodeIds": [
+        "document:README.md",
+        "document:docs/manual/src/README.md"
+      ]
     },
     {
-      "title": "Plugin Entry",
-      "nodeId": "file:src/lib.rs",
-      "summary": "Plugin entry point",
-      "layer": "Plugin Source"
+      "order": 2,
+      "title": "The Plugin",
+      "description": "src/lib.rs is the whole plugin: pub struct Audio holds a CpalDevice on cpal's PipeWire host, its Plugin impl offers the one service (audio-device, pipewire), and its Service impl delegates probe and call to the device — answering that it runs only on linux everywhere else, so the crate builds and tests on every system. manifest.json names it, limits it to linux, and points at the manual.",
+      "nodeIds": [
+        "file:src/lib.rs",
+        "config:manifest.json"
+      ]
     },
     {
-      "title": "Cargo.toml",
-      "nodeId": "file:Cargo.toml",
-      "summary": "Cargo.toml component",
-      "layer": "Configuration"
+      "order": 3,
+      "title": "The Contract",
+      "description": "tests/contract.rs builds this crate as an .oxp file and checks it through OxiGuitar's own plugin host, as the app would load it — linux only, as the manifest's conditions say. It is what cargo test runs, and what scripts/test-all.py runs again against the newest release of OxiGuitar.",
+      "nodeIds": [
+        "file:tests/contract.rs"
+      ]
     },
     {
-      "title": "ci.yml",
-      "nodeId": "file:.github/workflows/ci.yml",
-      "summary": ".github/workflows/ci.yml component",
-      "layer": "CI/CD Pipelines"
+      "order": 4,
+      "title": "Every Test With One Command",
+      "description": "scripts/test-all.py runs every test of the repository on your own machine: cargo test, the plugin against the newest OxiGuitar release (fetched into a shared cache, built, checked with oxiguitar-plugin-test), and the Features-page check. tests/suite.json is the suite's pointer for this repository: the plugin entry the runner builds and checks, and the linux-only limit.",
+      "nodeIds": [
+        "file:scripts/test-all.py",
+        "config:tests/suite.json"
+      ]
+    },
+    {
+      "order": 5,
+      "title": "From Source to .oxp",
+      "description": "Cargo.toml names the dependencies — the SDK at v0.29.0 and the shared audio layer at v0.4.2, both by git tag, moved together — and build-oxp.sh packs the release file: manifest.json first, then the library as plugin.so, as an uncompressed tar, the format OxiGuitar reads since 0.23.",
+      "nodeIds": [
+        "config:Cargo.toml",
+        "file:build-oxp.sh"
+      ]
+    },
+    {
+      "order": 6,
+      "title": "What CI Checks",
+      "description": "ci.yml checks formatting, lints and docs on MSRV, runs cargo test and the Features-page check on six systems (Linux x86_64 stable and MSRV, Linux ARM64, Windows x86_64 and ARM64, macOS), and runs cargo-deny; ci-success sums it all up. The release workflow builds the packages, and publish.yml tells the package repositories about a published release.",
+      "nodeIds": [
+        "pipeline:.github/workflows/ci.yml",
+        "pipeline:.github/workflows/release.yml",
+        "pipeline:.github/workflows/publish.yml"
+      ]
+    },
+    {
+      "order": 7,
+      "title": "The Manual",
+      "description": "docs/manual/ is the mdBook manual published to GitHub Pages: SUMMARY.md lists the pages, and how-it-works.md explains the architecture and its limits — cpal through the shared layer, one output plugin per system, glibc 2.39 or newer. The docs.yml workflow builds it on pull requests and publishes it on main.",
+      "nodeIds": [
+        "document:docs/manual/src/SUMMARY.md",
+        "document:docs/manual/src/how-it-works.md",
+        "pipeline:.github/workflows/docs.yml"
+      ]
     }
   ]
 }
